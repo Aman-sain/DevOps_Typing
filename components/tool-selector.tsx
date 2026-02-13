@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from 'react';
-import { getAllTools } from '@/lib/devops-commands';
+import { getAllTools, getToolsWithCounts } from '@/lib/devops-commands';
 import { Filter, ChevronDown, X, Check } from 'lucide-react';
 
 interface ToolSelectorProps {
@@ -25,6 +25,7 @@ export function ToolSelector({
     const diffDropdownRef = useRef<HTMLDivElement>(null);
 
     const allTools = getAllTools();
+    const toolsWithCounts = getToolsWithCounts();
     const difficulties: Array<'all' | 'easy' | 'medium' | 'hard'> = ['all', 'easy', 'medium', 'hard'];
 
     // Close dropdowns when clicking outside
@@ -108,7 +109,7 @@ export function ToolSelector({
                         </div>
 
                         {/* Tool List */}
-                        {allTools.map((tool) => {
+                        {toolsWithCounts.map(({ tool, count }) => {
                             const isSelected = selectedTools.includes(tool);
                             return (
                                 <button
@@ -117,9 +118,14 @@ export function ToolSelector({
                                     className={`w-full px-4 py-2.5 text-left text-sm hover:bg-white/10 transition-smooth flex items-center justify-between ${isSelected ? 'bg-white/5' : ''
                                         }`}
                                 >
-                                    <span className={isSelected ? 'text-primary font-medium' : ''}>
-                                        {tool}
-                                    </span>
+                                    <div className="flex items-center gap-2 flex-1">
+                                        <span className={isSelected ? 'text-primary font-medium' : ''}>
+                                            {tool}
+                                        </span>
+                                        <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-muted-foreground">
+                                            {count}
+                                        </span>
+                                    </div>
                                     {isSelected && (
                                         <Check className="w-4 h-4 text-primary" />
                                     )}
@@ -133,20 +139,28 @@ export function ToolSelector({
             {/* Selected Tools Tags */}
             {selectedTools.length > 0 && selectedTools.length < allTools.length && (
                 <div className="flex flex-wrap gap-2">
-                    {selectedTools.map((tool) => (
-                        <div
-                            key={tool}
-                            className="glass px-3 py-1 rounded-full text-xs flex items-center gap-2 bg-primary/10 border-primary/20"
-                        >
-                            <span className="text-primary">{tool}</span>
-                            <button
-                                onClick={() => toggleTool(tool)}
-                                className="hover:text-red-400 transition-smooth"
+                    {selectedTools.map((tool) => {
+                        const toolData = toolsWithCounts.find(t => t.tool === tool);
+                        return (
+                            <div
+                                key={tool}
+                                className="glass px-3 py-1 rounded-full text-xs flex items-center gap-2 bg-primary/10 border-primary/20"
                             >
-                                <X className="w-3 h-3" />
-                            </button>
-                        </div>
-                    ))}
+                                <span className="text-primary">{tool}</span>
+                                {toolData && (
+                                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-primary/20 text-primary">
+                                        {toolData.count}
+                                    </span>
+                                )}
+                                <button
+                                    onClick={() => toggleTool(tool)}
+                                    className="hover:text-red-400 transition-smooth"
+                                >
+                                    <X className="w-3 h-3" />
+                                </button>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
 

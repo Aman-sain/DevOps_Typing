@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { DevOpsCommand, getRandomCommand, getCommandsByTool, getCommandsByDifficulty, devopsCommands } from '@/lib/devops-commands';
+import { DevOpsCommand, getRandomCommand, getCommandsByTool, getCommandsByDifficulty, devopsCommands, getAllTools } from '@/lib/devops-commands';
 import { TypingEngine, compareStrings } from '@/lib/typing-engine';
 import { getInitialStats, updateStats, Achievement } from '@/lib/gamification';
 import { StatsDisplay } from './stats-display';
@@ -211,7 +211,7 @@ export function TypingPractice() {
                     </h1>
                 </div>
                 <p className="text-muted-foreground text-lg">
-                    Master DevOps commands through practice • 31 tools • 162 commands
+                    Master DevOps commands through practice • {getAllTools().length} tools • {devopsCommands.length} commands
                 </p>
             </div>
 
